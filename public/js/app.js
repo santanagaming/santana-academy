@@ -1,0 +1,72 @@
+const getCarrito = () => JSON.parse(localStorage.getItem('carrito') || '[]');
+const setCarrito = (c) => {
+  localStorage.setItem('carrito', JSON.stringify(c));
+  actualizarContador();
+};
+
+function actualizarContador() {
+  const total = getCarrito().reduce((s, i) => s + i.cantidad, 0);
+  const el = document.getElementById('contador');
+  if (el) el.textContent = total;
+}
+
+function agregarAlCarrito(producto) {
+  const c = getCarrito();
+  const existente = c.find(i => i.id === producto.id);
+  if (existente) existente.cantidad++;
+  else c.push({ ...producto, cantidad: 1 });
+  setCarrito(c);
+  alert(`✅ "${producto.nombre}" agregado al carrito`);
+}
+
+async function cargarProductos() {
+  const cont = document.getElementById('lista-productos');
+  if (!cont) return;
+  const res = await fetch('/api/productos');
+  const productos = await res.json();
+  cont.innerHTML = productos.map(p => `
+    <div class="card">
+      <h3>${p.nombre}</h3>
+      <p>${p.descripcion}</p>
+      <p class="precio">$${Number(p.precio).toFixed(2)}</p>
+      <button onclick='agregarAlCarrito(${JSON.stringify(p)})'>Agregar al carrito</button>
+    </div>
+  `).join('');
+}
+
+function renderCarrito() {
+  const cont = document.getElementById('carrito-items');
+  if (!cont) return;
+  const c = getCarrito();
+  if (c.length === 0) {
+    cont.innerHTML = '<p style="padding:2rem;color:#9fb4ff">Tu carrito está vacío.</p>';
+    return;
+  }
+  cont.innerHTML = c.map(i => `
+    <div class="carrito-item">
+      <span>${i.nombre} × ${i.cantidad}</span>
+      <span>$${(i.precio * i.cantidad).toFixed(2)}</span>
+    </div>
+  `).join('');
+  const total = c.reduce((s, i) => s + i.precio * i.cantidad, 0);
+  document.getElementById('total').textContent = `$${total.toFixed(2)}`;
+}
+
+async function pagar() {
+  const c = getCarrito();
+  if (c.length === 0) return alert('Carrito vacío');
+  const res = await fetch('/api/pagos/crear-sesion', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ items: c.map(i => ({ id: i.id, cantidad: i.cantidad })) })
+  });
+  const data = await res.json();
+  if (data.url) window.location.href = data.url;
+  else alert('Error: ' + data.error);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  actualizarContador();
+  cargarProductos();
+  renderCarrito();
+});

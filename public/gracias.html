@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>¡Gracias! — Santana Academy</title>
+  <link rel="icon" href="/img/logo-santana.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="marca">
+      <img src="/img/logo-santana.svg" alt="Santana Academy">
+      <span>Santana <span>Academy</span></span>
+    </div>
+    <nav>
+      <a href="index.html">Inicio</a>
+      <a href="productos.html">Productos</a>
+    </nav>
+  </header>
+
+  <main style="text-align:center;padding:4rem 2rem;">
+    <h2>🎉 ¡Gracias por tu compra!</h2>
+    <p style="color:var(--color-texto-suave);max-width:520px;margin:1rem auto;">
+      Tu pago fue procesado. Recibirás un correo con los detalles y el acceso a tus productos.
+    </p>
+    <p style="color:var(--color-acento);font-weight:700;margin:1.5rem 0;">
+      Santana Academy 🛡️
+    </p>
+    <a class="btn" href="productos.html">Volver al catálogo</a>
+  </main>
+
+  <script>
+    localStorage.removeItem('carrito');
+  </script>
+</body>
+</html>
