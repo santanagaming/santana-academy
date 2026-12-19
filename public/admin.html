@@ -20,6 +20,26 @@
     .danger { background: #c0392b; }
     .ok { background: #27ae60; }
     .login-box { max-width: 360px; margin: 4rem auto; }
+    .tabs { display: flex; gap: .5rem; padding: 1rem 1.5rem 0; border-bottom: 1px solid var(--color-borde); }
+    .tab { background: transparent; color: var(--color-texto-suave); padding: .7rem 1.2rem; border: none; border-bottom: 3px solid transparent; cursor: pointer; font-weight: 600; }
+    .tab.active { color: var(--color-acento); border-bottom-color: var(--color-acento); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .badge { padding: .2rem .6rem; border-radius: 999px; font-size: .75rem; font-weight: 700; }
+    .badge-pendiente { background: #fff3cd; color: #856404; }
+    .badge-pagado { background: #d4edda; color: #155724; }
+    .badge-enviado { background: #cce5ff; color: #004085; }
+    .badge-cancelado { background: #f8d7da; color: #721c24; }
+    .pedido-card { background: var(--color-panel); border: 1px solid var(--color-borde); border-radius: 12px; padding: 1rem 1.5rem; margin-bottom: 1rem; }
+    .pedido-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: .8rem; flex-wrap: wrap; gap: .5rem; }
+    .pedido-codigo { font-weight: 700; color: var(--color-acento); font-size: 1.1rem; }
+    .pedido-items { font-size: .9rem; color: var(--color-texto-suave); margin: .5rem 0; }
+    .pedido-meta { font-size: .85rem; color: #999; margin: .3rem 0; }
+    .pedido-acciones { margin-top: .8rem; display: flex; gap: .5rem; flex-wrap: wrap; }
+    .pedido-acciones button, .pedido-acciones a { font-size: .85rem; padding: .5rem .8rem; }
+    .estado-select { padding: .4rem; background: #0f1220; color: #eee; border: 1px solid #333; border-radius: 6px; font-size: .85rem; }
+    .wa-btn { background: #25D366; color: #fff; text-decoration: none; padding: .5rem .8rem; border-radius: 6px; font-size: .85rem; font-weight: 600; }
+    .empty-state { text-align: center; padding: 3rem; color: var(--color-texto-suave); }
   </style>
 </head>
 <body>
@@ -44,40 +64,57 @@
     </form>
   </div>
 
-  <div id="panel" class="admin-grid" style="display:none">
-    <section>
-      <h2 id="form-titulo">Nuevo producto</h2>
-      <form id="producto-form">
-        <input type="hidden" id="producto-id">
-        <input id="nombre" placeholder="Nombre" required>
-        <textarea id="descripcion" placeholder="Descripción" rows="3"></textarea>
-        <input id="precio" type="number" step="0.01" placeholder="Precio (USD)" required>
-        <select id="categoria">
-          <option value="guia">Guía</option>
-          <option value="coaching">Coaching</option>
-          <option value="torneo">Torneo</option>
-          <option value="bundle">Bundle</option>
-          <option value="arte">Arte</option>
-          <option value="otro">Otro</option>
-        </select>
-        <input id="stock" type="number" placeholder="Stock" value="999">
-        <input id="imagen" placeholder="/img/mi-imagen.jpg">
-        <input type="file" id="file-imagen" accept="image/*">
-        <p id="upload-status" style="font-size:.85rem;color:#7cf"></p>
-        <button type="submit" class="ok">Guardar</button>
-        <button type="button" id="cancelar" style="display:none">Cancelar</button>
-      </form>
-    </section>
+  <div id="panel" style="display:none">
+    <div class="tabs">
+      <button class="tab active" data-tab="productos">📦 Productos</button>
+      <button class="tab" data-tab="pedidos">🛒 Pedidos (<span id="pedidos-count">0</span>)</button>
+    </div>
 
-    <section>
-      <h2>Productos (<span id="total-productos">0</span>)</h2>
-      <table>
-        <thead>
-          <tr><th>Img</th><th>Nombre</th><th>Precio</th><th>Cat.</th><th>Acciones</th></tr>
-        </thead>
-        <tbody id="tbody"></tbody>
-      </table>
-    </section>
+    <!-- TAB PRODUCTOS -->
+    <div id="tab-productos" class="tab-content active">
+      <div class="admin-grid">
+        <section>
+          <h2 id="form-titulo">Nuevo producto</h2>
+          <form id="producto-form">
+            <input type="hidden" id="producto-id">
+            <input id="nombre" placeholder="Nombre" required>
+            <textarea id="descripcion" placeholder="Descripción" rows="3"></textarea>
+            <input id="precio" type="number" step="0.01" placeholder="Precio (USD)" required>
+            <select id="categoria">
+              <option value="guia">Guía</option>
+              <option value="coaching">Coaching</option>
+              <option value="torneo">Torneo</option>
+              <option value="bundle">Bundle</option>
+              <option value="arte">Arte</option>
+              <option value="otro">Otro</option>
+            </select>
+            <input id="stock" type="number" placeholder="Stock" value="999">
+            <input id="imagen" placeholder="/img/mi-imagen.jpg">
+            <input type="file" id="file-imagen" accept="image/*">
+            <p id="upload-status" style="font-size:.85rem;color:#7cf"></p>
+            <button type="submit" class="ok">Guardar</button>
+            <button type="button" id="cancelar" style="display:none">Cancelar</button>
+          </form>
+        </section>
+        <section>
+          <h2>Productos (<span id="total-productos">0</span>)</h2>
+          <table>
+            <thead>
+              <tr><th>Img</th><th>Nombre</th><th>Precio</th><th>Cat.</th><th>Acciones</th></tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </section>
+      </div>
+    </div>
+
+    <!-- TAB PEDIDOS -->
+    <div id="tab-pedidos" class="tab-content">
+      <div style="padding:1.5rem;">
+        <h2>Pedidos recibidos</h2>
+        <div id="pedidos-list"></div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -105,9 +142,10 @@
     }
     function mostrarPanel() {
       $('#login-box').style.display = 'none';
-      $('#panel').style.display = 'grid';
+      $('#panel').style.display = 'block';
       $('#logout').style.display = 'inline';
       cargarProductos();
+      cargarPedidos();
     }
 
     $('#login-form').addEventListener('submit', async (e) => {
@@ -127,6 +165,17 @@
       mostrarLogin();
     });
 
+    // Tabs
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.onclick = () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        tab.classList.add('active');
+        $('#tab-' + tab.dataset.tab).classList.add('active');
+      };
+    });
+
+    // ===== PRODUCTOS =====
     let productos = [];
 
     async function cargarProductos() {
@@ -210,6 +259,73 @@
         $('#upload-status').textContent = `✅ Subida: ${data.url}`;
       } catch (err) { $('#upload-status').textContent = '❌ ' + err.message; }
     });
+
+    // ===== PEDIDOS =====
+    async function cargarPedidos() {
+      try {
+        const pedidos = await api('/api/pedidos');
+        $('#pedidos-count').textContent = pedidos.length;
+        if (pedidos.length === 0) {
+          $('#pedidos-list').innerHTML = '<div class="empty-state">Aún no hay pedidos. Cuando alguien compre, aparecerán aquí. 🛒</div>';
+          return;
+        }
+        $('#pedidos-list').innerHTML = pedidos.map(p => {
+          const items = JSON.parse(p.items);
+          const badgeClass = `badge-${p.estado}`;
+          const waLink = p.cliente_whatsapp ? `https://wa.me/${p.cliente_whatsapp.startsWith('51') ? p.cliente_whatsapp : '51' + p.cliente_whatsapp}?text=${encodeURIComponent('Hola ' + p.cliente_nombre + ', gracias por tu pedido ' + p.codigo + ' en Santana Academy!')}` : '#';
+          return `
+            <div class="pedido-card">
+              <div class="pedido-header">
+                <div>
+                  <div class="pedido-codigo">${p.codigo}</div>
+                  <div class="pedido-meta">📅 ${new Date(p.creado_en).toLocaleString('es-PE')}</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:.5rem;">
+                  <span class="badge ${badgeClass}">${p.estado.toUpperCase()}</span>
+                  <strong style="color:var(--color-acento);font-size:1.1rem;">${fmt(p.total)}</strong>
+                </div>
+              </div>
+
+              <div class="pedido-meta">
+                👤 <strong>${p.cliente_nombre}</strong> · 📧 ${p.cliente_email} · 📱 ${p.cliente_whatsapp || '—'}
+              </div>
+
+              <div class="pedido-items">
+                ${items.map(i => `• ${i.nombre} × ${i.cantidad} (${fmt(i.precio * i.cantidad)})`).join('<br>')}
+              </div>
+
+              ${p.notas ? `<div class="pedido-meta">📝 Notas: ${p.notas}</div>` : ''}
+
+              <div class="pedido-acciones">
+                <select class="estado-select" onchange="cambiarEstado(${p.id}, this.value)">
+                  <option value="pendiente" ${p.estado === 'pendiente' ? 'selected' : ''}>Pendiente</option>
+                  <option value="pagado" ${p.estado === 'pagado' ? 'selected' : ''}>Pagado</option>
+                  <option value="enviado" ${p.estado === 'enviado' ? 'selected' : ''}>Enviado</option>
+                  <option value="cancelado" ${p.estado === 'cancelado' ? 'selected' : ''}>Cancelado</option>
+                </select>
+                ${p.cliente_whatsapp ? `<a class="wa-btn" href="${waLink}" target="_blank">📲 WhatsApp cliente</a>` : ''}
+                <button class="danger" onclick="eliminarPedido(${p.id})">Eliminar</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    window.cambiarEstado = async (id, estado) => {
+      try {
+        await api(`/api/pedidos/${id}`, { method: 'PUT', body: JSON.stringify({ estado }) });
+        cargarPedidos();
+      } catch (err) { alert('Error: ' + err.message); }
+    };
+
+    window.eliminarPedido = async (id) => {
+      if (!confirm('¿Eliminar este pedido?')) return;
+      await api(`/api/pedidos/${id}`, { method: 'DELETE' });
+      cargarPedidos();
+    };
 
     checkSesion();
   </script>

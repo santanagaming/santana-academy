@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Finalizar compra — Santana Academy</title>
+  <link rel="icon" href="/img/logo-santana.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .checkout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; padding: 2rem; max-width: 1100px; margin: 0 auto; }
+    @media (max-width: 900px) { .checkout-grid { grid-template-columns: 1fr; } }
+    .checkout-box { background: var(--color-panel); border: 1px solid var(--color-borde); border-radius: 12px; padding: 1.5rem; }
+    .checkout-box h3 { margin-bottom: 1rem; color: var(--color-acento); }
+    .checkout-box input, .checkout-box textarea { width: 100%; padding: .7rem; margin-bottom: .8rem; background: #0f1220; color: #eee; border: 1px solid #333; border-radius: 6px; font-family: inherit; }
+    .resumen-item { display: flex; justify-content: space-between; padding: .5rem 0; border-bottom: 1px solid var(--color-borde); font-size: .95rem; }
+    .resumen-total { display: flex; justify-content: space-between; padding-top: 1rem; font-weight: 700; font-size: 1.2rem; color: var(--color-acento); }
+    .instrucciones { background: #1a1f35; border-left: 4px solid var(--color-acento); padding: 1rem; border-radius: 6px; margin: 1rem 0; }
+    .instrucciones code { background: #0f1220; padding: .2rem .5rem; border-radius: 4px; color: var(--color-acento); font-size: 1.1rem; }
+    .estado-box { padding: 1rem; border-radius: 8px; margin: 1rem 0; }
+    .estado-pendiente { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+    .estado-pagado { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .btn-whatsapp { background: #25D366; color: #fff; padding: .8rem 1.4rem; border-radius: 8px; text-decoration: none; font-weight: 700; display: inline-block; margin-top: .5rem; }
+    .hidden { display: none; }
+    .copy-btn { background: #5865f2; padding: .3rem .6rem; font-size: .8rem; margin-left: .5rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="marca">
+      <img src="/img/logo-santana.svg" alt="Santana Academy">
+      <span>Santana <span>Academy</span></span>
+    </div>
+    <nav>
+      <a href="index.html">Inicio</a>
+      <a href="productos.html">Productos</a>
+      <a href="carrito.html">Carrito <span id="contador">0</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <h2 style="padding:1rem 2rem;">Finalizar compra</h2>
+
+    <!-- Paso 1: Formulario -->
+    <div id="form-section" class="checkout-grid">
+      <div class="checkout-box">
+        <h3>📦 Resumen de tu pedido</h3>
+        <div id="resumen-items"></div>
+        <div class="resumen-total">
+          <span>Total:</span>
+          <span id="resumen-total">$0.00</span>
+        </div>
+      </div>
+
+      <div class="checkout-box">
+        <h3>👤 Tus datos</h3>
+        <form id="checkout-form">
+          <input id="nombre" placeholder="Nombre completo" required>
+          <input id="email" type="email" placeholder="Correo electrónico" required>
+          <input id="whatsapp" placeholder="WhatsApp (ej: 987654321)" required>
+          <textarea id="notas" placeholder="Notas adicionales (opcional) — ej: tu usuario de Discord para el coaching" rows="2"></textarea>
+          <button type="submit" class="acento" style="width:100%;">Confirmar pedido →</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Paso 2: Instrucciones de pago -->
+    <div id="pago-section" class="checkout-grid hidden">
+      <div class="checkout-box">
+        <h3>✅ ¡Pedido registrado!</h3>
+        <p style="margin-bottom:1rem;">Tu código de pedido es:</p>
+        <p style="font-size:1.6rem;font-weight:700;color:var(--color-acento);margin-bottom:1.5rem;" id="codigo-pedido">—</p>
+
+        <div class="instrucciones">
+          <p><strong>💜 Paga con Yape o Plin:</strong></p>
+          <p style="margin:.5rem 0;">Número: <code id="yape-numero">—</code> <button class="copy-btn" onclick="copiarYape()">Copiar</button></p>
+          <p>Titular: <strong id="yape-titular">—</strong></p>
+          <p style="margin-top:.8rem;">Monto a pagar: <strong style="color:var(--color-acento);" id="monto-pagar">—</strong></p>
+        </div>
+
+        <p style="font-size:.9rem;color:var(--color-texto-suave);">En el mensaje de Yape coloca tu código de pedido: <strong id="codigo-recordatorio">—</strong></p>
+
+        <a id="whatsapp-link" class="btn-whatsapp" target="_blank">📲 Enviar comprobante por WhatsApp</a>
+
+        <p style="margin-top:1.5rem;font-size:.9rem;color:var(--color-texto-suave);">
+          Una vez confirmado el pago, te enviaremos tu producto al correo y por WhatsApp. ⚡
+        </p>
+      </div>
+
+      <div class="checkout-box">
+        <h3>📋 Instrucciones</h3>
+        <ol style="padding-left:1.2rem;line-height:1.8;">
+          <li>Abre tu app de <strong>Yape</strong> o <strong>Plin</strong>.</li>
+          <li>Yapea el monto exacto al número indicado.</li>
+          <li>En el mensaje escribe tu código de pedido.</li>
+          <li>Haz clic en el botón verde de WhatsApp y envíanos la captura.</li>
+          <li>En menos de <strong>10 minutos</strong> (en horario de atención) te confirmamos y enviamos tu producto.</li>
+        </ol>
+        <p style="margin-top:1rem;font-size:.9rem;">¿Problemas? Escríbenos directo al WhatsApp: <strong id="whatsapp-ayuda">—</strong></p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2025 Santana Academy — Productos legales. No afiliado a Nexon/Gravity.</p>
+  </footer>
+
+  <script>
+    const $ = (s) => document.querySelector(s);
+    const getCarrito = () => JSON.parse(localStorage.getItem('carrito') || '[]');
+    let configYape = {};
+
+    // Cargar datos de Yape desde el backend
+    async function cargarConfig() {
+      try {
+        const res = await fetch('/api/pedidos/config/yape');
+        configYape = await res.json();
+      } catch (e) { console.error(e); }
+    }
+
+    function renderResumen() {
+      const c = getCarrito();
+      if (c.length === 0) {
+        window.location.href = 'carrito.html';
+        return;
+      }
+      $('#resumen-items').innerHTML = c.map(i => `
+        <div class="resumen-item">
+          <span>${i.nombre} × ${i.cantidad}</span>
+          <span>$${(i.precio * i.cantidad).toFixed(2)}</span>
+        </div>
+      `).join('');
+      const total = c.reduce((s, i) => s + i.precio * i.cantidad, 0);
+      $('#resumen-total').textContent = `$${total.toFixed(2)}`;
+    }
+
+    $('#checkout-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const c = getCarrito();
+      const total = c.reduce((s, i) => s + i.precio * i.cantidad, 0);
+
+      try {
+        const res = await fetch('/api/pedidos', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            cliente_nombre: $('#nombre').value,
+            cliente_email: $('#email').value,
+            cliente_whatsapp: $('#whatsapp').value,
+            notas: $('#notas').value,
+            items: c.map(i => ({ id: i.id, nombre: i.nombre, precio: i.precio, cantidad: i.cantidad })),
+            total
+          })
+        });
+        const pedido = await res.json();
+        if (!res.ok) throw new Error(pedido.error || 'Error al crear pedido');
+
+        // Mostrar instrucciones de pago
+        $('#form-section').classList.add('hidden');
+        $('#pago-section').classList.remove('hidden');
+        $('#codigo-pedido').textContent = pedido.codigo;
+        $('#codigo-recordatorio').textContent = pedido.codigo;
+        $('#yape-numero').textContent = configYape.numero || '—';
+        $('#yape-titular').textContent = configYape.titular || '—';
+        $('#monto-pagar').textContent = `$${total.toFixed(2)}`;
+        $('#whatsapp-ayuda').textContent = '+' + (configYape.whatsapp || '—');
+
+        // Armar link de WhatsApp
+        const mensaje = encodeURIComponent(
+          `Hola Santana Academy! Acabo de hacer un pedido 🛒\n\n` +
+          `📦 Código: ${pedido.codigo}\n` +
+          `💰 Total: $${total.toFixed(2)}\n` +
+          `👤 Cliente: ${$('#nombre').value}\n\n` +
+          `Te envío mi comprobante de Yape 📸`
+        );
+        const wa = `https://wa.me/${configYape.whatsapp}?text=${mensaje}`;
+        $('#whatsapp-link').href = wa;
+
+        // Vaciar el carrito después de crear el pedido
+        localStorage.removeItem('carrito');
+        document.getElementById('contador').textContent = '0';
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    });
+
+    function copiarYape() {
+      const num = $('#yape-numero').textContent;
+      navigator.clipboard.writeText(num);
+      alert('Número copiado: ' + num);
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await cargarConfig();
+      renderResumen();
+      const c = getCarrito();
+      document.getElementById('contador').textContent = c.reduce((s, i) => s + i.cantidad, 0);
+    });
+  </script>
+</body>
+</html>

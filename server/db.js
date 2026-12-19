@@ -5,7 +5,6 @@ const path = require('path');
 const dbPath = process.env.DB_PATH || 'tienda.db';
 const dir = path.dirname(dbPath);
 
-// Si DB_PATH apunta a una carpeta (ej: /data/tienda.db), la crea si no existe
 if (dir && dir !== '.' && !fs.existsSync(dir)) {
   fs.mkdirSync(dir, { recursive: true });
 }
@@ -22,6 +21,23 @@ db.exec(`
     imagen TEXT,
     stock INTEGER DEFAULT 999,
     creado_en DATETIME DEFAULT CURRENT_TIMESTAMP
+  )
+`);
+
+db.exec(`
+  CREATE TABLE IF NOT EXISTS pedidos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    codigo TEXT UNIQUE NOT NULL,
+    cliente_nombre TEXT NOT NULL,
+    cliente_email TEXT NOT NULL,
+    cliente_whatsapp TEXT,
+    items TEXT NOT NULL,
+    total REAL NOT NULL,
+    metodo_pago TEXT DEFAULT 'yape',
+    estado TEXT DEFAULT 'pendiente',
+    notas TEXT,
+    creado_en DATETIME DEFAULT CURRENT_TIMESTAMP,
+    actualizado_en DATETIME DEFAULT CURRENT_TIMESTAMP
   )
 `);
 
