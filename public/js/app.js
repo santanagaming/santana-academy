@@ -1,3 +1,4 @@
+// ===== Carrito en localStorage =====
 const getCarrito = () => JSON.parse(localStorage.getItem('carrito') || '[]');
 const setCarrito = (c) => {
   localStorage.setItem('carrito', JSON.stringify(c));
@@ -19,21 +20,74 @@ function agregarAlCarrito(producto) {
   alert(`✅ "${producto.nombre}" agregado al carrito`);
 }
 
+// ===== Catálogo con cards rediseñadas =====
 async function cargarProductos() {
   const cont = document.getElementById('lista-productos');
   if (!cont) return;
   const res = await fetch('/api/productos');
   const productos = await res.json();
-  cont.innerHTML = productos.map(p => `
-    <div class="card">
-      <h3>${p.nombre}</h3>
-      <p>${p.descripcion}</p>
-      <p class="precio">$${Number(p.precio).toFixed(2)}</p>
-      <button onclick='agregarAlCarrito(${JSON.stringify(p)})'>Agregar al carrito</button>
-    </div>
-  `).join('');
+
+  const iconos = {
+    guia: '📘',
+    coaching: '🎓',
+    torneo: '🏆',
+    bundle: '🎁',
+    arte: '🎨',
+    otro: '📦'
+  };
+
+  const catNombres = {
+    guia: 'GUÍA',
+    coaching: 'COACHING',
+    torneo: 'TORNEO',
+    bundle: 'BUNDLE',
+    arte: 'ARTE',
+    otro: 'PRODUCTO'
+  };
+
+  cont.innerHTML = productos.map((p, idx) => {
+    const cat = p.categoria || 'otro';
+    const icono = iconos[cat] || '📦';
+    const catNombre = catNombres[cat] || 'PRODUCTO';
+
+    const features = (p.descripcion || '')
+      .split(/[,\.]/)
+      .map(f => f.trim())
+      .filter(f => f.length > 3)
+      .slice(0, 3);
+
+    const esNuevo = idx < 2;
+
+    return `
+      <div class="producto-card">
+        <div class="producto-imagen cat-${cat}">
+          <span class="producto-icono">${icono}</span>
+          <div class="producto-badges">
+            <span class="badge-cat">${catNombre}</span>
+            ${esNuevo ? '<span class="badge-new">NEW</span>' : ''}
+          </div>
+        </div>
+        <div class="producto-info">
+          <h3>${p.nombre}</h3>
+          ${features.length > 0 ? `
+            <ul class="producto-features">
+              ${features.map(f => `<li>✅ ${f}</li>`).join('')}
+            </ul>
+          ` : `<p class="producto-desc">${p.descripcion || ''}</p>`}
+          <div class="producto-precio-row">
+            <span class="producto-precio">$${Number(p.precio).toFixed(2)}</span>
+            <span class="producto-moneda">USD</span>
+          </div>
+          <button class="producto-btn" onclick='agregarAlCarrito(${JSON.stringify(p)})'>
+            🛒 Agregar al carrito
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
+// ===== Carrito =====
 function renderCarrito() {
   const cont = document.getElementById('carrito-items');
   if (!cont) return;
