@@ -20,7 +20,7 @@ function agregarAlCarrito(producto) {
   alert(`✅ "${producto.nombre}" agregado al carrito`);
 }
 
-// ===== Catálogo con cards rediseñadas =====
+// ===== Catálogo con cards rediseñadas (con imágenes reales) =====
 async function cargarProductos() {
   const cont = document.getElementById('lista-productos');
   if (!cont) return;
@@ -58,10 +58,16 @@ async function cargarProductos() {
 
     const esNuevo = idx < 2;
 
+    // Si tiene imagen real (no es placeholder.svg), usar imagen
+    const tieneImagenReal = p.imagen && !p.imagen.includes('placeholder');
+    const imagenHTML = tieneImagenReal
+      ? `<img src="${p.imagen}" alt="${p.nombre}" class="producto-img-real" loading="lazy">`
+      : `<span class="producto-icono">${icono}</span>`;
+
     return `
       <div class="producto-card">
         <div class="producto-imagen cat-${cat}">
-          <span class="producto-icono">${icono}</span>
+          ${imagenHTML}
           <div class="producto-badges">
             <span class="badge-cat">${catNombre}</span>
             ${esNuevo ? '<span class="badge-new">NEW</span>' : ''}

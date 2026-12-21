@@ -433,6 +433,35 @@ header nav a:hover { color: var(--color-acento); }
   height: 100%;
   border: none;
 }
+.youtube-placeholder {
+  background: linear-gradient(135deg, #1a1f35, #2a2f55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+  gap: 0.5rem;
+}
+.youtube-placeholder-icon {
+  font-size: 3rem;
+  margin-bottom: 0.5rem;
+  animation: playPulse 2s ease-in-out infinite;
+}
+@keyframes playPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+.youtube-placeholder p {
+  color: var(--color-texto-suave);
+  font-size: 0.9rem;
+  margin: 0;
+}
+.youtube-placeholder-sub {
+  font-size: 0.8rem !important;
+  color: #999 !important;
+  margin-bottom: 0.5rem !important;
+}
 .youtube-btn-subscribe,
 .youtube-btn-big {
   display: inline-block;
@@ -513,6 +542,17 @@ main h2 { margin-bottom: 1.5rem; font-size: 1.6rem; }
 }
 .producto-card:hover .producto-icono {
   transform: scale(1.15) rotate(-5deg);
+}
+
+/* Imagen real en las cards */
+.producto-img-real {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+.producto-card:hover .producto-img-real {
+  transform: scale(1.05);
 }
 
 .producto-badges {
