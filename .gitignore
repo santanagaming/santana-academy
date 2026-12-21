@@ -3,10 +3,3 @@ node_modules/
 tienda.db
 tienda.db-shm
 tienda.db-wal
-public/img/*.jpg
-public/img/*.jpeg
-public/img/*.png
-public/img/*.webp
-public/img/*.gif
-!public/img/logo-santana.svg
-!public/img/placeholder.svg
